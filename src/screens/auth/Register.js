@@ -9,12 +9,12 @@ import {
 
 export default function Register({ navigation }) {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const handleRegister = () => {
     // Logic for registration goes here
-    console.log('Registering:', name);
+    console.log('Registering:', name, username);
     // After sign up, go back to Login
     navigation.navigate('Login');
   };
@@ -33,10 +33,9 @@ export default function Register({ navigation }) {
         />
         <TextInput
           style={styles.input}
-          placeholder="Email"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
+          placeholder="Username"
+          value={username}
+          onChangeText={setUsername}
           autoCapitalize="none"
         />
         <TextInput

@@ -8,20 +8,57 @@ import {
   Alert,
   Image,
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { authLogin } from '../../app/actions';
+import { ROUTES } from '../../utils';
 
 export default function Login({ navigation }) {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const dispatch = useDispatch();
+  const { isLoading, error, data } = useSelector(state => state.auth);
+  const token = data?.token || data?.access_token || data?.accessToken;
 
   const handleLogin = () => {
-    console.log('Login Attempt:', email);
-    Alert.alert('Success', "You're logged in!", [
-      {
-        text: 'OK',
-        onPress: () => navigation.replace('HomeScreen'),
-      },
-    ]);
+    console.log(' Login button pressed');
+    console.log(' Username:', username);
+    console.log(' Password:', password ? '***' : 'empty');
+    
+    if (!username || !password) {
+      Alert.alert('Error', 'Please enter both username and password');
+      return;
+    }
+    
+    console.log(' Dispatching loginRequest action...');
+    // Dispatch login action to connect to your web API
+    dispatch(authLogin({ username, password }));
   };
+
+  // Navigate to home on successful login
+  React.useEffect(() => {
+    console.log(' Redux state changed:', {
+      isLoading,
+      error,
+      token: token ? '***' : null,
+    });
+    if (token) {
+      console.log(' Token received, navigating to Home screen');
+      Alert.alert('Success', "You're logged in!", [
+        {
+          text: 'OK',
+          onPress: () => navigation.replace(ROUTES.HOME),
+        },
+      ]);
+    }
+  }, [token, isLoading, error, navigation]);
+
+  // Show error alert
+  React.useEffect(() => {
+    if (error) {
+      console.log(' Error received:', error);
+      Alert.alert('Login Failed', error);
+    }
+  }, [error]);
 
   return (
     <View style={styles.container}>
@@ -36,14 +73,13 @@ export default function Login({ navigation }) {
         <Text style={styles.subHeader}>Sign in to continue</Text>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Email</Text>
+          <Text style={styles.label}>Username</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter your email"
-            value={email}
-            onChangeText={setEmail}
+            placeholder="Enter your username"
+            value={username}
+            onChangeText={setUsername}
             autoCapitalize="none"
-            keyboardType="email-address"
           />
 
           <Text style={styles.label}>Password</Text>
@@ -56,8 +92,14 @@ export default function Login({ navigation }) {
           />
         </View>
 
-        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          <Text style={styles.loginButtonText}>Log In</Text>
+        <TouchableOpacity
+          style={styles.loginButton}
+          onPress={handleLogin}
+          disabled={isLoading}
+        >
+          <Text style={styles.loginButtonText}>
+            {isLoading ? 'Logging in...' : 'Log In'}
+          </Text>
         </TouchableOpacity>
 
         <View style={styles.footer}>

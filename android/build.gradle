@@ -19,3 +19,12 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+allprojects {
+    repositories {
+        // Required for @react-native-async-storage/async-storage v3.x (bundled local Maven repo)
+        maven { url("$rootDir/../node_modules/@react-native-async-storage/async-storage/android/local_repo") }
+        google()
+        mavenCentral()
+    }
+}
